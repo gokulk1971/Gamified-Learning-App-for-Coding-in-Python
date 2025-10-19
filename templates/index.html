@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Mastery - Learn & Level Up</title>
+    <style>
+        /* Modern UI Styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            width: 100%;
+            background: #1e1e2e;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 24px;
+            color: #ffcc00;
+            font-weight: bold;
+            position: relative;
+        }
+
+        /* XP & Login - Top Right Corner */
+        .top-right {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .xp {
+            background: #333;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .login-btn {
+            background: #ffcc00;
+            color: black;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #e6b800;
+        }
+
+        /* Container for Sidebar and Content */
+        .container {
+            display: flex;
+            flex-direction: row;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 270px;
+            height: 100vh;
+            background: #1e1e2e;
+            padding: 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 3px 0px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            color: #ffcc00;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            padding: 14px;
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            margin: 6px 0;
+            border-radius: 8px;
+            display: block;
+            transition: all 0.3s;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #ffcc00;
+            color: black;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 290px;
+            padding: 40px;
+            width: calc(100% - 290px);
+        }
+
+        section {
+            display: none;
+            background: #222;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .active {
+            display: block;
+        }
+
+        .profile, .xp, .doubt-box, .game-box, .content-box, .leaderboard-box {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        /* Login Modal Styling */
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .login-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #333;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            color: white;
+            font-size: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: #ffcc00;
+        }
+
+        .tab-button {
+            background: #1e1e2e;
+            padding: 10px;
+            border: none;
+            width: 100%;
+            font-size: 18px;
+            text-align: center;
+            cursor: pointer;
+            color: white;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+
+        .tab-button:hover {
+            background: #ffcc00;
+            color: black;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #444;
+            border: none;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .form-submit {
+            background: #ffcc00;
+            padding: 10px;
+            border: none;
+            width: 100%;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .form-submit:hover {
+            background: #e6b800;
+        }
+        .hidden {
+            display: none;
+        }
+        
+        .game-toggle-button {
+            margin-bottom: 1em;
+            padding: 0.5em 1em;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="header">
+        Python Mastery - Learn & Level Up
+        <div class="top-right">
+            <div class="xp">✨ XP Earned: <span id="xp">0</span></div>
+            <button class="login-btn" onclick="toggleModal()">Login</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <h2>Navigation</h2>
+            <a href="#" onclick="showSection('home')">🏠 Home</a>
+            <a href="#" onclick="showSection('course-content')">📚 Course Content</a>
+            <a href="#" onclick="showSection('daily-challenges')">🔥 Daily Challenges</a>
+            <a href="#" onclick="showSection('leaderboard')">🏆 Leaderboard</a>
+            <a href="#" onclick="showSection('extras')">⭐ Extras</a>
+        </div>
+
+        <div class="main-content">
+            <section id="home" class="active">
+                <h1>Welcome to Python Mastery</h1>
+                <p>Python Mastery is the ultimate platform designed to help you learn Python programming from scratch to advanced levels. Whether you're a beginner or looking to refine your Python skills, we've got everything you need to master the language!</p>
+                
+                <h2>What We Offer:</h2>
+                <ul>
+                    <li><strong>Interactive Learning:</strong> Engage with Python through hands-on coding challenges, quizzes, and interactive games to boost your understanding and make learning fun!</li>
+                    <li><strong>Course Levels:</strong> From beginner to advanced, we provide structured courses tailored to your level. Master the basics, tackle complex concepts, and build projects that will help you stand out!</li>
+                    <li><strong>Daily Challenges:</strong> Stay motivated and improve your skills with daily coding challenges and puzzles that will help you grow your problem-solving abilities.</li>
+                    <li><strong>Community and Support:</strong> Join a community of learners, ask questions, get feedback, and collaborate on projects. Plus, if you ever get stuck, our support team is just a click away!</li>
+                </ul>
+                
+                <h2>Why Choose Python Mastery?</h2>
+                <p>Our platform is designed to make learning Python both engaging and effective. Here’s why you should choose Python Mastery:</p>
+                <ul>
+                    <li><strong>Comprehensive Content:</strong> We offer a wide range of materials, including video lectures, written tutorials, and interactive exercises.</li>
+                    <li><strong>Hands-On Practice:</strong> Reinforce your learning with practical, real-world projects and coding exercises that help you build a portfolio of Python skills.</li>
+                    <li><strong>Track Your Progress:</strong> Keep an eye on your progress, earn XP, and unlock new levels as you complete lessons and challenges.</li>
+                    <li><strong>Flexible Learning:</strong> Learn at your own pace with no deadlines, no pressure—just pure learning freedom!</li>
+                </ul>
+                
+                <h2>Join Us Today!</h2>
+                <p>Ready to start your Python journey? Create an account today and take the first step towards mastering Python programming.</p>
+                <p><strong>Already have an account?</strong> <a href="#" onclick="toggleModal()">Log in</a></p>
+            </section>
+            
+
+            <section id="course-content">
+                <h2>📚 Course Content</h2>
+                <div class="content-box" onclick="showSection('beginner')">🐍 Beginner - 0% Completed</div>
+                <div class="content-box" onclick="showSection('intermediate')">🚀 Intermediate - 0% Completed</div>
+                <div class="content-box" onclick="showSection('advanced')">🔥 Advanced - 0% Completed</div>
+            </section>
+
+            <section id="beginner">
+                <h2>🐍 Beginner Level</h2>
+            
+                <button class="game-toggle-button" onclick="toggleGames()">🎮 Interactive Games</button>
+            
+                <div id="gameContainer" class="game-box hidden">
+                    <!-- Code Completion Game -->
+                    <div id="code-completion-game">
+                        <h4>🧠 Code Completion</h4>
+                        <p id="question">What will replace the blank in: <code>print(___)</code> to show "Hello"?</p>
+                        <button onclick="checkAnswer('Hello')">"Hello"</button>
+                        <button onclick="checkAnswer('hello')">hello</button>
+                        <button onclick="checkAnswer('Hi')">Hi</button>
+                        <p id="feedback"></p>
+                    </div>
+            
+                    <!-- Fill in the Blank Game -->
+                    <div class="fill-blank-game">
+                        <h4>✏️ Fill in the Blank</h4>
+                        <p>Complete this code: <code>for i in ___(5):</code></p>
+                        <input type="text" id="fillBlankInput" class="form-input" placeholder="Your answer here" />
+                        <button class="form-submit" onclick="checkFillBlank()">Submit</button>
+                        <p id="fillBlankFeedback"></p>
+                    </div>
+            
+                    <!-- Multiple Choice Game -->
+                    <div class="mcq-game">
+                        <h4>❓ Multiple Choice</h4>
+                        <p>What does <code>len("Python")</code> return?</p>
+                        <button onclick="checkMCQ(6)">6</button>
+                        <button onclick="checkMCQ(5)">5</button>
+                        <button onclick="checkMCQ(7)">7</button>
+                        <p id="mcqFeedback"></p>
+                    </div>
+                </div>
+            
+                <div class="content-box">📖 Main Content: Video lectures and explanations</div>
+                <div class="leaderboard-box">🏆 Leaderboard for Beginners</div>
+                <div class="doubt-box">❓ Enter your doubts here</div>
+            </section>
+            
+            
+
+            <section id="intermediate">
+                <h2>🚀 Intermediate Level</h2>
+                <div class="game-box">🎮 Interactive Game: Debugging challenges!</div>
+                <div class="content-box">📖 Main Content: Intermediate Python concepts</div>
+                <div class="leaderboard-box">🏆 Leaderboard for Intermediate Learners</div>
+                <div class="doubt-box">❓ Enter your doubts here</div>
+            </section>
+
+            <section id="advanced">
+                <h2>🔥 Advanced Level</h2>
+                
+                <button class="game-toggle-button" onclick="toggleGames('advanced-games')">🎮 Interactive Games</button>
+                
+                <div id="advanced-games" class="game-box hidden">
+                    <div class="tab-container">
+                        <div class="game-tab active" onclick="switchGameTab('advanced', 'algorithms')">Algorithms</div>
+                        <div class="game-tab" onclick="switchGameTab('advanced', 'oop')">OOP</div>
+                        <div class="game-tab" onclick="switchGameTab('advanced', 'async')">Async</div>
+                    </div>
+                    
+                    <div id="advanced-algorithms" class="game-content active">
+                        <!-- Algorithm Complexity -->
+                        <div class="game-item">
+                            <h4>⏱️ Time Complexity</h4>
+                            <p>What's the time complexity of this function?</p>
+                            <pre><code>def find_duplicate(nums):
+                                for i in range(len(nums)):
+                                    for j in range(i+1, len(nums)):
+                                        if nums[i] == nums[j]:
+                                            return True
+                                    return False</code></pre>
+                            <button onclick="checkComplexity('o-n-squared', 'complexityFeedback')">O(n²)</button>
+                            <button onclick="checkComplexity('o-n', 'complexityFeedback')">O(n)</button>
+                            <button onclick="checkComplexity('o-n-log-n', 'complexityFeedback')">O(n log n)</button>
+                            <p id="complexityFeedback"></p>
+                        </div>
+                        
+                        <!-- Algorithm Implementation -->
+                        <div class="game-item">
+                            <h4>🧩 Implement an Algorithm</h4>
+                            <p>Implement a binary search function:</p>
+                            <textarea class="code-editor" id="algorithmCode" placeholder="def binary_search(arr, target):
+                                # Your code here"></textarea>
+                            <button class="form-submit" onclick="checkAlgorithm()">Test Algorithm</button>
+                            <p id="algorithmFeedback"></p>
+                        </div>
+                        
+                        <!-- Algorithm Selection -->
+                        <div class="game-item">
+                            <h4>🔍 Choose the Right Algorithm</h4>
+                            <p>Which algorithm would be most efficient for finding the shortest path in a weighted graph?</p>
+                            <button onclick="checkAlgorithmSelection('dijkstra', 'algorithmSelectionFeedback')">Dijkstra's Algorithm</button>
+                            <button onclick="checkAlgorithmSelection('bfs', 'algorithmSelectionFeedback')">Breadth-First Search</button>
+                            <button onclick="checkAlgorithmSelection('quicksort', 'algorithmSelectionFeedback')">Quicksort</button>
+                            <p id="algorithmSelectionFeedback"></p>
+                        </div>
+                    </div>
+                    
+                    <div id="advanced-oop" class="game-content">
+                        <!-- Class Design -->
+                        <div class="game-item">
+                            <h4>🏗️ Design a Class</h4>
+                            <p>Implement a BankAccount class with deposit, withdraw, and check_balance methods:</p>
+                            <textarea class="code-editor" id="classCode" placeholder="class BankAccount:
+                                # Your code here"></textarea>
+                            <button class="form-submit" onclick="checkClassDesign()">Test Class</button>
+                            <p id="classDesignFeedback"></p>
+                        </div>
+                        
+                        <!-- Inheritance Challenge -->
+                        <div class="game-item">
+                            <h4>🧬 Inheritance</h4>
+                            <p>What's the output of this code?</p>
+                            <pre><code>class Animal:
+                                def speak(self):
+                                    return "Animal sound"
+
+                                class Dog(Animal):
+                                    def speak(self):
+                                        return "Woof"
+
+                                class Puppy(Dog):
+                                    def speak(self):
+                                        return super().speak() + " softly"
+
+                                print(Puppy().speak())</code></pre>
+                            <button onclick="checkInheritance('woof-softly', 'inheritanceFeedback')">Woof softly</button>
+                            <button onclick="checkInheritance('animal-sound-softly', 'inheritanceFeedback')">Animal sound softly</button>
+                            <button onclick="checkInheritance('animal-sound', 'inheritanceFeedback')">Animal sound</button>
+                            <p id="inheritanceFeedback"></p>
+                        </div>
+                        
+                        <!-- Design Pattern Recognition -->
+                        <div class="game-item">
+                            <h4>🧩 Design Patterns</h4>
+                            <p>Which design pattern does this code implement?</p>
+                            <pre><code>class Singleton:
+                                _instance = None
+                                
+                                def __new__(cls):
+                                    if cls._instance is None:
+                                        cls._instance = super().__new__(cls)
+                                    return cls._instance</code></pre>
+                            <button onclick="checkDesignPattern('singleton', 'designPatternFeedback')">Singleton</button>
+                            <button onclick="checkDesignPattern('factory', 'designPatternFeedback')">Factory</button>
+                            <button onclick="checkDesignPattern('observer', 'designPatternFeedback')">Observer</button>
+                            <p id="designPatternFeedback"></p>
+                        </div>
+                    </div>
+                    
+                    <div id="advanced-async" class="game-content">
+                        <!-- Async Concept -->
+                        <div class="game-item">
+                            <h4>⏳ Async Concepts</h4>
+                            <p>What's the difference between asyncio.gather() and asyncio.wait()?</p>
+                            <button onclick="checkAsyncConcept('correct', 'asyncConceptFeedback')">gather() returns results in order, wait() returns as tasks complete</button>
+                            <button onclick="checkAsyncConcept('wrong1', 'asyncConceptFeedback')">gather() is for CPU-bound tasks, wait() is for I/O-bound tasks</button>
+                            <button onclick="checkAsyncConcept('wrong2', 'asyncConceptFeedback')">gather() runs sequentially, wait() runs in parallel</button>
+                            <p id="asyncConceptFeedback"></p>
+                        </div>
+                        
+                        <!-- Async Implementation -->
+                        <div class="game-item">
+                            <h4>🔄 Implement Async Function</h4>
+                            <p>Implement an async function that fetches data from multiple URLs concurrently:</p>
+                            <textarea class="code-editor" id="asyncCode" placeholder="async def fetch_all(urls):
+                                # Your code here"></textarea>
+                            <button class="form-submit" onclick="checkAsyncImplementation()">Test Function</button>
+                            <p id="asyncImplementationFeedback"></p>
+                        </div>
+                        
+                        <!-- Coroutine Understanding -->
+                        <div class="game-item">
+                            <h4>🧵 Coroutine Behavior</h4>
+                            <p>What will happen when this code runs?</p>
+                            <pre><code>async def main():
+                                print("Start")
+                                await asyncio.sleep(1)
+                                print("End")
+
+                            main()</code></pre>
+                            <button onclick="checkCoroutine('nothing', 'coroutineFeedback')">Nothing happens</button>
+                            <button onclick="checkCoroutine('error', 'coroutineFeedback')">RuntimeError</button>
+                            <button onclick="checkCoroutine('prints', 'coroutineFeedback')">Prints "Start" and "End"</button>
+                            <p id="coroutineFeedback"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-box">📖 Main Content: Advanced Python projects</div>
+                <div class="leaderboard-box">🏆 Leaderboard for Advanced Learners</div>
+                <div class="doubt-box">❓ Enter your doubts here</div>
+            </section>
+
+            <section id="daily-challenges">
+                <h2>🔥 Daily Challenges</h2>
+                <div class="game-box">🎯 Today's Challenge: Solve a Coding Puzzle</div>
+                <div class="xp">🔥 Streak: 5 Days</div>
+            </section>
+
+            <section id="leaderboard">
+                <h2>🏆 Leaderboard</h2>
+                <div class="leaderboard-box">
+                    <h3>🌟 Top Users:</h3>
+                    <ul id="leaderboard-list">
+                        <!-- Leaderboard data will be loaded here -->
+                        <li>Loading leaderboard data...</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="extras">
+                <h2>⭐ Extras</h2>
+                <div class="content-box">📖 About</div>
+                <div class="content-box">🌟 Rating & Feedback</div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="toggleModal()">×</button>
+            
+            <div class="tab-buttons">
+                <button class="tab-button" onclick="openTab(event, 'login')">Login</button>
+                <button class="tab-button" onclick="openTab(event, 'signup')">Sign Up</button>
+            </div>
+            
+            <div id="login" class="tab-content active">
+                <h3>Login</h3>
+                <input type="text" class="form-input" placeholder="Username" id="usernameLogin">
+                <input type="password" class="form-input" placeholder="Password" id="passwordLogin">
+                <button class="form-submit" onclick="loginUser()">Login</button>
+            </div>
+            
+            <div id="signup" class="tab-content">
+                <h3>Sign Up</h3>
+                <input type="text" class="form-input" placeholder="Username" id="usernameSignup">
+                <input type="password" class="form-input" placeholder="Password" id="passwordSignup">
+                <input type="email" class="form-input" placeholder="Email" id="emailSignup">
+                <button class="form-submit" onclick="createAccount()">Create Account</button>
+                <p>Don't have an account? <span onclick="openTab(event, 'signup')">Create one</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show active section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // If leaderboard section is shown, load the leaderboard data
+            if (sectionId === 'leaderboard') {
+                loadLeaderboard();
+            }
+        }
+        
+        // Load leaderboard data
+        function loadLeaderboard() {
+            fetch('/leaderboard')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const leaderboardList = document.getElementById('leaderboard-list');
+                    leaderboardList.innerHTML = ''; // Clear existing content
+                    
+                    if (data.users.length === 0) {
+                        leaderboardList.innerHTML = '<li>No users found</li>';
+                        return;
+                    }
+                    
+                    // Create list items for each user
+                    data.users.forEach(user => {
+                        const listItem = document.createElement('li');
+                        
+                        // Add rank emoji based on position
+                        let rankEmoji = '';
+                        if (user.rank === 1) rankEmoji = '🥇 ';
+                        else if (user.rank === 2) rankEmoji = '🥈 ';
+                        else if (user.rank === 3) rankEmoji = '🥉 ';
+                        else rankEmoji = `${user.rank}. `;
+                        
+                        listItem.innerHTML = `${rankEmoji}<strong>${user.username}</strong> - ${user.xp} XP`;
+                        
+                        // Add special styling for top 3
+                        if (user.rank <= 3) {
+                            listItem.classList.add('top-rank');
+                        }
+                        
+                        leaderboardList.appendChild(listItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading leaderboard:', error);
+                    document.getElementById('leaderboard-list').innerHTML = 
+                        '<li>Error loading leaderboard data. Please try again later.</li>';
+                });
+        }
+        
+        // Toggle login modal
+        function toggleModal() {
+            document.getElementById('loginModal').classList.toggle('active');
+        }
+        
+        // Switch between login and signup tabs
+        function openTab(evt, tabName) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        // Toggle games visibility
+        function toggleGames(containerId = 'gameContainer') {
+            document.getElementById(containerId).classList.toggle('hidden');
+        }
+        
+        // Switch between game tabs
+        function switchGameTab(level, tabName) {
+            // Hide all game content
+            document.querySelectorAll(`#${level} .game-content`).forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show selected game content
+            document.getElementById(`${level}-${tabName}`).classList.add('active');
+            
+            // Update active tab
+            document.querySelectorAll(`#${level} .game-tab`).forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Login function
+        function loginUser() {
+            const username = document.getElementById("usernameLogin").value;
+            const password = document.getElementById("passwordLogin").value;
+            
+            if (!username || !password) {
+                alert("Please fill in all fields");
+                return;
+            }
+            
+            fetch("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ 
+                    username: username, 
+                    password: password 
+                }),
+                credentials: "same-origin"  // Include cookies for session-based auth
+            })
+            .then(response => {
+                if (!response.ok) {
+                    // Get more detailed error information
+                    return response.text().then(text => {
+                        try {
+                            // Try to parse as JSON
+                            return Promise.reject(JSON.parse(text));
+                        } catch (e) {
+                            // If not JSON, return the text
+                            return Promise.reject({ message: text || "Server error" });
+                        }
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Login successful:", data);
+                toggleModal();
+                document.getElementById("xp").textContent = data.xp || 0;
+                // Change login button to show username
+                document.querySelector(".login-btn").textContent = username;
+            })
+            .catch(error => {
+                console.error("Login error:", error);
+                alert("Login error: " + (error.message || "Unknown error"));
+            });
+        }
+        
+        // Create account function
+        function createAccount() {
+            const username = document.getElementById("usernameSignup").value;
+            const password = document.getElementById("passwordSignup").value;
+            const email = document.getElementById("emailSignup").value;
+            
+            if (!username || !password || !email) {
+                alert("Please fill in all fields");
+                return;
+            }
+            
+            fetch("/signup", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ 
+                    username: username, 
+                    password: password, 
+                    email: email 
+                }),
+                credentials: "same-origin"  // Include cookies for session-based auth
+            })
+            .then(response => {
+                if (!response.ok) {
+                    // Get more detailed error information
+                    return response.text().then(text => {
+                        try {
+                            // Try to parse as JSON
+                            return Promise.reject(JSON.parse(text));
+                        } catch (e) {
+                            // If not JSON, return the text
+                            return Promise.reject({ message: text || "Server error" });
+                        }
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Signup successful:", data);
+                alert("Account created successfully! Please login.");
+                openTab(event, 'login');
+            })
+            .catch(error => {
+                console.error("Signup error:", error);
+                alert("Error creating account: " + (error.message || "Unknown error"));
+            });
+        }
+        
+        // Update XP function - This is the key function for XP updates
+        function updateXP(points) {
+            // Get current XP
+            const xpElement = document.getElementById("xp");
+            let currentXP = parseInt(xpElement.textContent) || 0;
+            
+            // Update XP locally first for immediate feedback
+            currentXP += points;
+            xpElement.textContent = currentXP;
+            
+            // Send XP update to server
+            fetch("/add-xp", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ points: points }),
+                credentials: "same-origin"  // Include cookies for session-based auth
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("XP updated successfully:", data);
+                // Update XP display with server value (in case of any discrepancy)
+                xpElement.textContent = data.xp;
+            })
+            .catch(error => {
+                console.error("Error updating XP:", error);
+                // Revert to previous XP if there was an error
+                xpElement.textContent = currentXP - points;
+            });
+        }
+        
+        // Game functions
+        function checkAnswer(answer) {
+            if (answer === 'Hello') {
+                document.getElementById("feedback").innerHTML = "✅ Correct! 'Hello' is a string that will print the word Hello.";
+                updateXP(10);
+            } else {
+                document.getElementById("feedback").innerHTML = "❌ Not quite. Try again!";
+            }
+        }
+        
+        function checkFillBlank() {
+            const answer = document.getElementById("fillBlankInput").value.trim();
+            if (answer === "range") {
+                document.getElementById("fillBlankFeedback").innerHTML = "✅ Correct! range(5) creates a sequence from 0 to 4.";
+                updateXP(10);
+            } else {
+                document.getElementById("fillBlankFeedback").innerHTML = "❌ Not quite. Try again!";
+            }
+        }
+        
+        function checkMCQ(answer) {
+            if (answer === 6) {
+                document.getElementById("mcqFeedback").innerHTML = "✅ Correct! len('Python') returns 6.";
+                updateXP(10);
+            } else {
+                document.getElementById("mcqFeedback").innerHTML = "❌ Not quite. Try again!";
+            }
+        }
+        
+        function checkComplexity(answer, feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            
+            if (answer === 'o-n-squared') {
+                feedback.innerHTML = "✅ Correct! The nested loops result in O(n²) time complexity.";
+                updateXP(15);
+            } else {
+                feedback.innerHTML = "❌ Not quite. Look at the nested loops - each iteration of the outer loop causes n iterations of the inner loop.";
+            }
+        }
+        
+        function checkAlgorithmSelection(answer, feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            
+            if (answer === 'dijkstra') {
+                feedback.innerHTML = "✅ Correct! Dijkstra's algorithm is optimal for finding shortest paths in weighted graphs.";
+                updateXP(15);
+            } else {
+                feedback.innerHTML = "❌ Not quite. Try again!";
+            }
+        }
+        
+        function checkAlgorithm() {
+            const code = document.getElementById('algorithmCode').value;
+            const feedback = document.getElementById('algorithmFeedback');
+            
+            // Basic check for binary search implementation
+            if (code.includes('mid') && code.includes('left') && code.includes('right') && 
+                code.includes('return') && code.includes('if') && code.includes('else')) {
+                feedback.innerHTML = "✅ Your implementation looks good! Keep practicing!";
+                updateXP(25);
+            } else {
+                feedback.innerHTML = "❌ Your implementation is missing some key elements of binary search.";
+            }
+        }
+        
+        function checkAlgorithmSelection(answer, feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            
+            if (answer === 'dijkstra') {
+                feedback.innerHTML = "✅ Correct! Dijkstra's algorithm is optimal for finding shortest paths in weighted graphs.";
+                updateXP(15);
+            } else {
+                feedback.innerHTML = "❌ Not quite. Try again!";
+            }
+        }
+        
+        function checkClassDesign() {
+            const code = document.getElementById('classCode').value;
+            const feedback = document.getElementById('classDesignFeedback');
+            
+            if (code.includes('class BankAccount') && 
+                code.includes('deposit') && 
+                code.includes('withdraw') && 
+                code.includes('check_balance')) {
+                feedback.innerHTML = "✅ Your class implementation looks good!";
+                updateXP(25);
+            } else {
+                feedback.innerHTML = "❌ Your implementation is missing some required methods.";
+            }
+        }
+        
+        function checkInheritance(answer, feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            
+            if (answer === 'woof-softly') {
+                feedback.innerHTML = "✅ Correct! super().speak() calls Dog.speak() which returns 'Woof'.";
+                updateXP(15);
+            } else {
+                feedback.innerHTML = "❌ Not quite. Remember that super() refers to the parent class.";
+            }
+        }
+        
+        function checkDesignPattern(answer, feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            
+            if (answer === 'singleton') {
+                feedback.innerHTML = "✅ Correct! This is the Singleton pattern which ensures only one instance exists.";
+                updateXP(15);
+            } else {
+                feedback.innerHTML = "❌ Not quite. Look at how the class manages its instance.";
+            }
+        }
+        
+        function checkAsyncConcept(answer, feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            
+            if (answer === 'correct') {
+                feedback.innerHTML = "✅ Correct! gather() preserves order while wait() returns as tasks complete.";
+                updateXP(15);
+            } else {
+                feedback.innerHTML = "❌ Not quite. Both are for concurrent execution but handle results differently.";
+            }
+        }
+        
+        function checkAsyncImplementation() {
+            const code = document.getElementById('asyncCode').value;
+            const feedback = document.getElementById('asyncImplementationFeedback');
+            
+            if (code.includes('async def fetch_all') && 
+                code.includes('asyncio.gather') && 
+                code.includes('await')) {
+                feedback.innerHTML = "✅ Your async implementation looks good!";
+                updateXP(25);
+            } else {
+                feedback.innerHTML = "❌ Your implementation is missing key async/await elements.";
+            }
+        }
+        
+        // Load initial XP on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/get-xp')
+                .then(response => {
+                    if (!response.ok) {
+                        return;  // Silently fail if not logged in
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data && data.xp !== undefined) {
+                        document.getElementById('xp').textContent = data.xp;
+                    }
+                    if (data && data.username) {
+                        document.querySelector('.login-btn').textContent = data.username;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching XP:', error);
+                });
+        });
+    </script>
+</body>
+</html>
+
+// Add CSS for leaderboard styling
+document.addEventListener('DOMContentLoaded', function() {
+    const style = document.createElement('style');
+    style.textContent = `
+        #leaderboard-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        #leaderboard-list li {
+            padding: 10px;
+            margin: 5px 0;
+            background: #444;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        
+        #leaderboard-list li:hover {
+            transform: scale(1.02);
+            background: #555;
+        }
+        
+        #leaderboard-list .top-rank {
+            background: linear-gradient(90deg, #444, #665500);
+            font-weight: bold;
+        }
+    `;
+    document.head.appendChild(style);
+});
